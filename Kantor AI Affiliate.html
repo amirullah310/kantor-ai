@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kantor AI Affiliate</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sim-game look, but honest: it only shows what really happened
+   IDEA: an isometric office cut-away whose staff clock in only when their setup is truly done
+   PICTURE: 3D office on grass; empty chairs and dim lights until setup, real clock, real log
+   COLOUR and TYPE: grass green, warm wood floor, Shopee orange + one colour per agent; Space Grotesk + Inter
+   LAYOUT: modest title, full-width office stage with HUD, then detail card with checklist and record buttons */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1020);--ink:light-dark(#151515,#f1f1f1);--muted:light-dark(#5d5d5d,#a9a9b6);--line:light-dark(#e7e7e7,#2a2b40);--card:light-dark(#f5f5f4,#191a2c);--or:#ee4d2d;--hud:#1d1b33}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(18px,3vw,36px) max(4vw,14px);max-width:1320px;margin:0 auto}
+h1{font:700 clamp(30px,4.2vw,44px)/1.05 "Space Grotesk",Inter,sans-serif;margin:0 0 6px;text-wrap:balance}
+.lead{margin:0;color:var(--muted);max-width:64ch}
+.fig{position:relative;height:clamp(480px,78vh,780px);margin-top:18px;border-radius:26px;overflow:hidden;background:#6fae4f;box-shadow:0 18px 50px rgb(0 0 0/.18)}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.ov{position:absolute;inset:0;pointer-events:none}
+.brand{z-index:2;position:absolute;top:14px;left:14px;background:var(--hud);color:#fff;border-radius:16px;padding:8px 14px 8px 12px;display:flex;gap:10px;align-items:center}
+.brand i{width:10px;height:10px;border-radius:50%;background:#9a98b0;flex:none}.brand i.on{background:#3ddc84;box-shadow:0 0 0 4px rgb(61 220 132/.25)}
+.brand b{font:700 15px/1.1 "Space Grotesk",sans-serif;display:block}.brand small{font-size:12px;color:#b9b6d6}
+.clock{position:absolute;top:10px;right:16px;text-align:right;color:#10220c}
+.clock b{font:700 clamp(30px,5vw,44px)/1 "Space Grotesk",sans-serif;font-variant-numeric:tabular-nums;display:block}
+.clock small{font-size:13px;font-weight:600}
+.banner{position:absolute;top:18px;left:50%;transform:translateX(-50%);background:var(--or);color:#fff;font-weight:700;font-size:14px;padding:8px 16px;border-radius:999px;white-space:nowrap;box-shadow:0 6px 18px rgb(0 0 0/.25);max-width:calc(100% - 28px);overflow:hidden;text-overflow:ellipsis}
+.banner.off{background:#3b3157}
+.tag{position:absolute;transform:translate(-50%,-100%);pointer-events:auto;cursor:pointer;background:var(--hud);color:#fff;border:0;border-radius:999px;padding:4px 10px 4px 6px;font:600 12px/1.2 Inter,sans-serif;white-space:nowrap;display:flex;align-items:center;gap:6px;min-height:0}
+.tag i{width:10px;height:10px;border-radius:50%;flex:none}.tag.off{background:#55526e}.tag.off i{background:#9a98b0!important}
+.tag span{color:#c9c6e6;font-weight:400}
+.bub{position:absolute;transform:translate(-50%,-100%);background:#fff;color:#151515;font-size:12px;font-weight:600;padding:6px 10px;border-radius:12px;white-space:nowrap;box-shadow:0 4px 12px rgb(0 0 0/.18)}
+.bub::after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:#fff}
+.hud{z-index:2;position:absolute;left:12px;right:12px;bottom:12px;background:var(--hud);color:#fff;border-radius:18px;padding:12px 16px;pointer-events:auto;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:6px 18px;align-items:center}
+.hud h3{margin:0;font:700 11px/1 Inter,sans-serif;letter-spacing:.04em;color:#b9b6d6;grid-column:1}
+.log{list-style:none;margin:0;padding:0;font-size:13px;line-height:1.5;min-height:58px;grid-column:1}
+.log li{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.log li b{font-variant-numeric:tabular-nums;margin-right:6px}.log li.empty{color:#b9b6d6;white-space:normal}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;border-left:1px solid #34315a;padding-left:16px;grid-column:2;grid-row:1/3}
+.stats b{font:700 22px/1 "Space Grotesk",sans-serif;display:block;font-variant-numeric:tabular-nums}.stats small{font-size:12px;color:#b9b6d6}
+button{font:600 15px/1.2 Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;min-height:44px;padding:10px 14px;cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,input:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.ctrl{position:absolute;top:116px;right:14px;pointer-events:auto}
+.ctrl button{background:var(--hud);color:#fff;border:0;min-width:44px}
+.below{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;margin-top:16px}
+aside{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
+aside h2{font:700 24px/1.1 "Space Grotesk",sans-serif;margin:6px 0 8px}
+aside h4{margin:16px 0 6px;font-size:14px}
+.chip{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.state{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:#55526e;color:#fff}.state.ok{background:#188038}
+.dot{width:12px;height:12px;border-radius:4px;display:inline-block;flex:none}
+aside p{margin:0 0 10px}
+.check{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line);cursor:pointer}
+.check input{width:20px;height:20px;margin:1px 0 0;accent-color:#188038;flex:none}
+.check.done span{text-decoration:line-through;color:var(--muted)}
+.rec{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.rec b{font:700 26px/1 "Space Grotesk",sans-serif;min-width:2ch;text-align:right;font-variant-numeric:tabular-nums}
+dl{margin:0;display:grid;gap:8px}dl div{border-top:1px solid var(--line);padding-top:8px}
+dt{font-size:13px;color:var(--muted)}dd{margin:2px 0 0}
+.prog{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:6px 0 2px}.prog i{display:block;height:100%;background:#188038}
+.save{font-size:13px;color:var(--muted);margin-top:12px}
+.btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-content:start}
+.btns button{display:flex;align-items:center;gap:10px;text-align:left}
+.btns button[aria-pressed=true]{border-color:var(--or);box-shadow:inset 0 0 0 1px var(--or)}
+.btns small{display:block;font-weight:400;color:var(--muted);font-size:13px}
+@media(max-width:900px){.below{grid-template-columns:minmax(0,1fr)}.hud{grid-template-columns:minmax(0,1fr)}.stats{grid-column:1;grid-row:auto;border-left:0;padding-left:0;border-top:1px solid #34315a;padding-top:10px}}
+@media(max-width:600px){.banner{top:64px;font-size:13px}.ctrl{top:110px}.stats b{font-size:18px}.log li:nth-child(3){display:none}.log{min-height:40px}.tag span{display:none}}
+</style>
+</head>
+<body>
+<div class="band">
+  <h1>Kantor AI Affiliate</h1>
+  <p class="lead">Status nyata kantormu. Agent baru masuk kerja setelah setup-nya kamu centang selesai, dan angka di bawah hanya bertambah dari hasil yang kamu catat sendiri.</p>
+
+  <div class="fig" id="fig">
+    <div class="ov" id="ov">
+      <div class="brand"><i id="lamp"></i><span><b>Kantor AI Affiliate</b><small id="setupTxt">Setup 0/14 langkah</small></span></div>
+      <div class="clock"><b id="clock">--.--</b><small id="date"></small></div>
+      <div class="banner off" id="banner">Kantor belum buka</div>
+      <div class="ctrl"><button type="button" id="reset" aria-label="Lihat semua">⤢</button></div>
+      <div class="hud">
+        <h3>Log kerja</h3>
+        <ul class="log" id="log"></ul>
+        <div class="stats">
+          <div><b id="s0">0</b><small>produk diriset</small></div>
+          <div><b id="s1">0</b><small>script</small></div>
+          <div><b id="s2">0</b><small>video jadi</small></div>
+          <div><b id="s3">0</b><small>video tayang</small></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="below">
+    <aside id="panel" aria-live="polite"></aside>
+    <div class="btns" id="btns"></div>
+  </div>
+</div>
+
+<script type="application/json" id="state" data-keep>{"setup":{},"counts":[0,0,0,0],"log":[]}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" data-keep></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js" data-keep></script>
+<script data-keep>
+{
+const PRISTINE=document.documentElement.outerHTML;
+const ITEMS={
+  boss:{name:'Kamu',job:'Manajer',color:'#5b4fd6',skin:'#c98f6b',hair:'#1f1f1f',role:'Menyiapkan akun dan tempat kerja, lalu menyetujui hasil sebelum tayang.',setup:['Akun Shopee Affiliate aktif (bisa login affiliate.shopee.co.id)','Google Sheets "Kantor AI" dibuat dengan kolom lengkap','Folder Drive /Foto Produk dan /Siap Posting dibuat'],rows:[['Jadwal','15.00–18.00 review hasil']]},
+  raka:{name:'Raka',job:'Riset & Link',color:'#ee4d2d',skin:'#c98f6b',hair:'#2a1d17',role:'Agent 1. Mencari produk berkomisi tinggi yang sedang laku, lalu membuat link affiliate.',setup:['Bisa membuat link lewat Custom Link + sub_id','Gem "Riset Produk" dibuat di Gemini','Uji coba: 1 produk tercatat di Sheets'],rec:[0,'produk diriset'],rows:[['Alat','Shopee Affiliate Portal + Gem "Riset Produk"'],['Output','Produk, harga, komisi, 3 keunggulan, link + sub_id → Sheets'],['Jadwal','07.00–09.00, rekap 21.00–22.00']]},
+  sasa:{name:'Sasa',job:'Penulis Script',color:'#4285f4',skin:'#e0ac86',hair:'#1b1b1b',role:'Agent 2. Menulis script video pendek dan prompt visual untuk Google Flow.',setup:['Gem "Script Affiliate" dibuat di Gemini','Uji coba: 1 script + prompt Flow + caption jadi'],rec:[1,'script'],rows:[['Alat','Gem "Script Affiliate" di Gemini Pro'],['Output','Script 15–24 detik, prompt Flow per adegan, caption + hashtag'],['Jadwal','09.00–10.30']]},
+  vino:{name:'Vino',job:'Pembuat Video',color:'#f4b400',skin:'#a8714f',hair:'#2b2b2b',role:'Agent 3. Mengubah foto produk asli dan prompt adegan menjadi video.',setup:['Bisa membuka Google Flow dengan akun Gemini Pro','Uji coba: 1 video dari Frames to Video','Video final tersimpan di Drive /Siap Posting'],rec:[2,'video jadi'],rows:[['Alat','Google Flow (Frames to Video, 720p) + CapCut'],['Kuota','≈100 klip 8 detik/bulan ≈ 35–50 video jadi'],['Jadwal','11.00–15.00']]},
+  putri:{name:'Putri',job:'Posting',color:'#00a19a',skin:'#d39b74',hair:'#3a2418',role:'Agent 4. Mengunggah video ke Shopee Video dan mencatat hasilnya.',setup:['Bisa upload Shopee Video + tautkan produk','Video pertama tayang','Status di Sheets diubah jadi "Tayang"'],rec:[3,'video tayang'],rows:[['Alat','Aplikasi Shopee (upload manual, aman untuk akun)'],['Jadwal','19.00–21.00 (jam ramai)']]}
+};
+const ORDER=['boss','raka','sasa','vino','putri'];
+const TOTAL=ORDER.reduce((n,id)=>n+ITEMS[id].setup.length,0);
+const SCHED=[
+  {from:420,to:540,who:'raka',banner:'Pagi · riset produk & link',bub:'Cari produk komisi tinggi'},
+  {from:540,to:630,who:'sasa',banner:'Pagi · tulis script',bub:'Menulis script & prompt Flow'},
+  {from:660,to:900,who:'vino',banner:'Siang · produksi video di Flow',bub:'Generate video di Flow'},
+  {from:900,to:1080,who:'boss',banner:'Sore · review hasil',bub:'Review script & video'},
+  {from:1140,to:1260,who:'putri',banner:'Malam · posting jam ramai',bub:'Upload ke Shopee Video'},
+  {from:1260,to:1320,who:'raka',banner:'Malam · rekap di Sheets',bub:'Rekap klik per sub_id'}
+];
+
+const $=id=>document.getElementById(id);
+let S;try{S=JSON.parse($('state').textContent)}catch(e){S={}}
+S.setup=S.setup||{};S.counts=S.counts||[0,0,0,0];S.log=S.log||[];
+ORDER.forEach(id=>{const n=ITEMS[id].setup.length;const a=S.setup[id]||[];S.setup[id]=Array.from({length:n},(_,i)=>!!a[i])});
+let LS=null;try{LS=JSON.parse(localStorage.getItem('kantorAI')||'null')}catch(e){}
+
+const ready=id=>S.setup[id].every(Boolean);
+const doneCount=()=>ORDER.reduce((n,id)=>n+S.setup[id].filter(Boolean).length,0);
+const pad=n=>String(n).padStart(2,'0');
+const stamp=d=>pad(d.getDate())+'/'+pad(d.getMonth()+1)+' '+pad(d.getHours())+'.'+pad(d.getMinutes());
+
+// ---------- saving ----------
+let art=null,artTried=false,saveT=null,saveMsg='';
+function buildDoc(){const doc=new DOMParser().parseFromString(PRISTINE,'text/html');
+  doc.querySelectorAll('script').forEach(s=>{if(!s.hasAttribute('data-keep'))s.remove()});
+  doc.getElementById('state').textContent=JSON.stringify(S).replace(/</g,'\\u003c');
+  return '<!DOCTYPE html>\n'+doc.documentElement.outerHTML}
+function setSave(t){saveMsg=t;const el=$('save');if(el)el.textContent=t}
+function scheduleSave(){setSave('Menyimpan…');clearTimeout(saveT);saveT=setTimeout(save,1800)}
+async function save(){
+  try{localStorage.setItem('kantorAI',JSON.stringify(Object.assign({},S,{at:Date.now()})))}catch(e){}
+  if(!artTried){artTried=true;try{art=window.claude?await window.claude.use('artifact'):null}catch(e){art=null}}
+  if(!art){setSave('Tersimpan di browser ini saja.');return}
+  try{try{history.replaceState(null,'',location.pathname+location.search+(sel?'#'+sel:''))}catch(e){}
+    await art.publish(buildDoc());setSave('Tersimpan.')}
+  catch(e){const c=String(e&&(e.code||e.message)||e);setSave(/conflict/.test(c)?'Ada perubahan lain, halaman dimuat ulang.':'Tersimpan di browser ini saja (hanya pemilik yang bisa menyimpan permanen).')}}
+function addLog(x){S.log.unshift({t:Date.now(),x});S.log.length=Math.min(S.log.length,30)}
+
+// ---------- panel ----------
+const panel=$('panel'),btns=$('btns');let sel=null;
+ORDER.forEach(id=>{const it=ITEMS[id];const b=document.createElement('button');b.type='button';b.dataset.id=id;b.setAttribute('aria-pressed','false');
+  b.innerHTML='<span class="dot" style="background:'+it.color+'"></span><span>'+it.name+'<small></small></span>';btns.appendChild(b)});
+function refreshBtns(){btns.querySelectorAll('button').forEach(b=>{const id=b.dataset.id;const d=S.setup[id].filter(Boolean).length,n=S.setup[id].length;
+  b.querySelector('small').textContent=ITEMS[id].job+' · '+(d===n?'aktif':'setup '+d+'/'+n);b.setAttribute('aria-pressed',String(id===sel))})}
+function showPanel(id){sel=id;
+  if(!id){const d=doneCount();
+    panel.innerHTML='<span class="chip">Ringkasan</span><h2>'+(d===TOTAL?'Kantor sudah lengkap':'Kantor belum bekerja penuh')+'</h2>'+
+    '<p>'+(d===0?'Belum ada agent yang aktif. Mulai dari setup Manajer (kamu), lalu Raka, Sasa, Vino, dan Putri.':'Setup '+d+' dari '+TOTAL+' langkah selesai. Pilih agent untuk melanjutkan.')+'</p>'+
+    '<div class="prog"><i style="width:'+Math.round(d/TOTAL*100)+'%"></i></div>'+
+    '<dl>'+ORDER.map(k=>{const a=S.setup[k],dd=a.filter(Boolean).length;return '<div><dt>'+ITEMS[k].name+' · '+ITEMS[k].job+'</dt><dd>'+(dd===a.length?'Aktif':'Setup '+dd+'/'+a.length)+'</dd></div>'}).join('')+'</dl>'+
+    '<p class="save" id="save">'+saveMsg+'</p>';refreshBtns();return}
+  const it=ITEMS[id],ok=ready(id),bossOk=ready('boss');
+  let h='<span class="chip"><span class="dot" style="background:'+it.color+'"></span>'+it.name+' <span class="state'+(ok?' ok':'')+'">'+(ok?'Aktif':'Belum aktif')+'</span></span><h2>'+it.job+'</h2><p>'+it.role+'</p>';
+  h+='<h4>Setup</h4>'+it.setup.map((s,i)=>'<label class="check'+(S.setup[id][i]?' done':'')+'"><input type="checkbox" data-i="'+i+'"'+(S.setup[id][i]?' checked':'')+'><span>'+s+'</span></label>').join('');
+  if(it.rec){const c=S.counts[it.rec[0]];
+    h+='<h4>Catat hasil nyata</h4>'+(ok&&bossOk?'':'<p style="font-size:14px;color:var(--muted)">Bisa dicatat setelah setup '+(bossOk?it.name:'Manajer dan '+it.name)+' selesai.</p>')+
+      '<div class="rec"><b>'+c+'</b><span>'+it.rec[1]+'</span><button type="button" data-d="1"'+(ok&&bossOk?'':' disabled')+'>+1</button><button type="button" data-d="-1"'+(ok&&bossOk&&c>0?'':' disabled')+' aria-label="Kurangi satu">−1</button></div>'}
+  h+='<dl style="margin-top:14px">'+it.rows.map(r=>'<div><dt>'+r[0]+'</dt><dd>'+r[1]+'</dd></div>').join('')+'</dl><p class="save" id="save">'+saveMsg+'</p>';
+  panel.innerHTML=h;refreshBtns();
+  panel.querySelectorAll('input[type=checkbox]').forEach(cb=>cb.addEventListener('change',()=>{const i=+cb.dataset.i,was=ready(id);S.setup[id][i]=cb.checked;
+    addLog(it.name+(cb.checked?': ✓ ':': batal ✓ ')+it.setup[i]);if(!was&&ready(id))addLog(it.name+' mulai bekerja');changed()}));
+  panel.querySelectorAll('[data-d]').forEach(b=>b.addEventListener('click',()=>{const d=+b.dataset.d,k=it.rec[0];S.counts[k]=Math.max(0,S.counts[k]+d);
+    addLog(it.name+(d>0?' +1 ':' −1 ')+it.rec[1]);changed()}))}
+let onChange=()=>{};
+function changed(){renderHud();showPanel(sel);onChange();scheduleSave()}
+function renderHud(){const d=doneCount();$('setupTxt').textContent=d===TOTAL?'Semua agent aktif':'Setup '+d+'/'+TOTAL+' langkah';$('lamp').className=ready('boss')?'on':'';
+  S.counts.forEach((c,i)=>$('s'+i).textContent=c);const L=$('log');L.textContent='';
+  if(!S.log.length){const li=document.createElement('li');li.className='empty';li.textContent='Belum ada aktivitas. Mulai dari setup Manajer di bawah.';L.appendChild(li)}
+  S.log.slice(0,3).forEach(e=>{const li=document.createElement('li'),b=document.createElement('b');b.textContent=stamp(new Date(e.t));li.appendChild(b);li.appendChild(document.createTextNode(e.x));L.appendChild(li)})}
+btns.addEventListener('click',e=>{const b=e.target.closest('button');if(b)focus(b.dataset.id)});
+
+// ---------- clock & banner ----------
+const fig=$('fig'),ov=$('ov');
+function phaseNow(){const n=new Date(),m=n.getHours()*60+n.getMinutes();const s=SCHED.find(x=>m>=x.from&&m<x.to);
+  $('clock').textContent=pad(n.getHours())+'.'+pad(n.getMinutes());
+  $('date').textContent=n.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'short'});
+  let t,on=false;if(!ready('boss'))t='Kantor belum buka · selesaikan setup Manajer';
+  else if(!s)t=m<420?'Kantor buka pukul 07.00':(m>=1320?'Jam kerja selesai':'Jeda · belum ada jadwal');
+  else if(!ready(s.who))t=s.banner+' · '+ITEMS[s.who].name+' belum aktif';else{t=s.banner;on=true}
+  $('banner').textContent=t;$('banner').className='banner'+(on?'':' off');return on?s:null}
+
+function boardTex(){const c=document.createElement('canvas');c.width=1024;c.height=420;const x=c.getContext('2d');
+  x.fillStyle='#fff';x.fillRect(0,0,1024,420);x.fillStyle='#188038';x.fillRect(0,0,1024,72);
+  x.fillStyle='#fff';x.font='700 40px "Space Grotesk",sans-serif';x.textBaseline='middle';x.fillText('Google Sheets — Kantor AI',28,38);
+  const rows=[['Riset',S.counts[0],'#ee4d2d'],['Script',S.counts[1],'#4285f4'],['Video jadi',S.counts[2],'#f4b400'],['Tayang',S.counts[3],'#188038']];
+  rows.forEach((r,j)=>{const y=130+j*72;x.fillStyle=r[2];x.fillRect(28,y-24,16,48);x.fillStyle='#151515';x.font='600 34px Inter,sans-serif';x.fillText(r[0],64,y);
+    x.font='700 40px "Space Grotesk",sans-serif';x.textAlign='right';x.fillText(String(r[1]),980,y);x.textAlign='left';x.strokeStyle='#e5e5e5';x.lineWidth=2;x.beginPath();x.moveTo(20,y+36);x.lineTo(1004,y+36);x.stroke()});
+  if(!S.counts.some(Boolean)){x.fillStyle='rgba(255,255,255,.82)';x.fillRect(0,72,1024,348);x.fillStyle='#5d5d5d';x.font='600 36px Inter,sans-serif';x.textAlign='center';x.fillText('Belum ada data',512,250)}
+  const t=new THREE.CanvasTexture(c);return t}
+
+function init(){
+  renderHud();
+  const h=location.hash.slice(1);showPanel(ITEMS[h]?h:null);
+  setInterval(phaseNow,15000);phaseNow();
+  if(!window.THREE){$('banner').textContent='3D tidak bisa dimuat';return}
+  const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  renderer.setClearColor(0x6fae4f);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  fig.insertBefore(renderer.domElement,ov);
+  const scene=new THREE.Scene();
+  const camera=new THREE.OrthographicCamera(-1,1,1,-1,0.1,300);
+  const ISO=new THREE.Vector3(26,24,26),HOME=new THREE.Vector3(1.6,0,2.2);
+  camera.position.copy(HOME).add(ISO);
+  const controls=new THREE.OrbitControls(camera,renderer.domElement);
+  controls.target.copy(HOME);controls.enableDamping=true;controls.maxPolarAngle=1.2;controls.minPolarAngle=0.35;controls.minZoom=0.7;controls.maxZoom=3.2;
+  const hemi=new THREE.HemisphereLight(0xffffff,0x6f8f5a,0.55);scene.add(hemi);
+  const sun=new THREE.DirectionalLight(0xfff4e0,0.75);sun.position.set(14,26,8);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+  Object.assign(sun.shadow.camera,{left:-22,right:22,top:22,bottom:-22,near:1,far:80});sun.shadow.bias=-0.0005;scene.add(sun);
+
+  const mats={};const M=(c,o)=>{const k=c+JSON.stringify(o||{});return mats[k]||(mats[k]=new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:0.85},o||{})))};
+  const box=(w,h,d,c,o)=>new THREE.Mesh(new THREE.BoxGeometry(w,h,d),M(c,o));
+  const at=(m,x,y,z)=>{m.position.set(x,y,z);return m};
+
+  const grass=new THREE.Mesh(new THREE.PlaneGeometry(200,200),M(0x6fae4f));grass.rotation.x=-Math.PI/2;grass.position.y=-0.6;scene.add(grass);
+  const room=new THREE.Group();room.position.y=0.15;scene.add(room);
+  scene.add(at(box(21.4,0.75,15.4,0x3b2f5c),0,-0.23,0));
+  room.add(at(box(20.6,0.12,14.6,0xdcb98c),0,-0.06,0));
+  for(let i=-9;i<=9;i+=2)room.add(at(box(0.04,0.01,14.6,0xc9a678),i,0.005,0));
+  const WALL=0xe6dccd,CAP=0x4a3f6b;const winM=new THREE.MeshStandardMaterial({color:0xa9dcf5,emissive:0x5fa8d0,emissiveIntensity:0.25});
+  room.add(at(box(20.6,3.2,0.35,WALL),0,1.6,-7.15));room.add(at(box(20.6,0.12,0.4,CAP),0,3.25,-7.15));
+  room.add(at(box(0.35,3.2,14.6,WALL),-10.15,1.6,0));room.add(at(box(0.4,0.12,14.6,CAP),-10.15,3.25,0));
+  [-7.5,-4.5,7.5].forEach(x=>{room.add(at(new THREE.Mesh(new THREE.BoxGeometry(2,1.3,0.05),winM),x,2.05,-6.95));room.add(at(box(2.2,0.1,0.15,0xffffff),x,1.35,-6.92))});
+  [-3.5,0.5,4.5].forEach(z=>{room.add(at(new THREE.Mesh(new THREE.BoxGeometry(0.05,1.3,2),winM),-9.95,2.05,z));room.add(at(box(0.15,0.1,2.2,0xffffff),-9.92,1.35,z))});
+  const part=(x,z,w,d)=>{room.add(at(box(w,1.1,d,0xe9dcc6),x,0.55,z));room.add(at(box(w+0.05,0.08,d+0.05,0xcdbb9e),x,1.14,z))};
+  part(-5.2,-0.6,9.2,0.15);part(-0.6,3.6,0.15,6.4);part(4.6,3.6,0.15,6.4);
+
+  const pickables=[],people={};
+  function deskSet(g,color){g.add(at(box(0.85,0.1,0.85,0x3b3157),0,0.5,0));g.add(at(box(0.85,0.85,0.1,0x3b3157),0,0.95,0.42));g.add(at(box(0.08,0.45,0.08,0x2b2442),0,0.25,0));
+    g.add(at(box(1.9,0.1,1,0xd6a873),0,0.85,-0.95));
+    [[-0.85,-1.35],[0.85,-1.35],[-0.85,-0.55],[0.85,-0.55]].forEach(p=>g.add(at(box(0.08,0.85,0.08,0x8a6a48),p[0],0.42,p[1])));
+    g.add(at(box(0.95,0.6,0.06,0x232235),0,1.3,-1.25));
+    const scr=new THREE.Mesh(new THREE.BoxGeometry(0.86,0.5,0.02),new THREE.MeshStandardMaterial({color:0x111111,emissive:new THREE.Color(color),emissiveIntensity:0}));scr.position.set(0,1.3,-1.21);g.add(scr);
+    g.add(at(box(0.1,0.25,0.1,0x232235),0,1.0,-1.25));g.add(at(box(0.6,0.03,0.22,0xf5f5f5),0,0.92,-0.75));return scr.material}
+  function person(it){const g=new THREE.Group();const pants=0x2d2a44,shirt=new THREE.Color(it.color).getHex();
+    g.add(at(box(0.55,0.18,0.6,pants),0,0.64,-0.18));g.add(at(box(0.55,0.5,0.18,pants),0,0.35,-0.45));g.add(at(box(0.55,0.08,0.3,0x1e1e1e),0,0.04,-0.55));
+    const up=new THREE.Group();up.position.y=0.7;g.add(up);
+    const torso=new THREE.Mesh(new THREE.CylinderGeometry(0.27,0.32,0.75,18),M(shirt));torso.position.y=0.4;up.add(torso);
+    const head=new THREE.Group();head.position.y=1.0;up.add(head);head.add(new THREE.Mesh(new THREE.SphereGeometry(0.27,22,16),M(it.skin)));
+    const hair=new THREE.Mesh(new THREE.SphereGeometry(0.285,22,16,0,Math.PI*2,0,1.35),M(it.hair));hair.rotation.x=0.35;hair.position.set(0,0.03,0.03);head.add(hair);
+    const arms=[];[-0.34,0.34].forEach(x=>{const a=new THREE.Group();a.position.set(x,0.68,0);up.add(a);
+      const s=box(0.13,0.13,0.6,shirt);s.position.set(0,-0.1,-0.28);a.add(s);a.add(at(box(0.12,0.12,0.12,new THREE.Color(it.skin).getHex()),0,-0.12,-0.62));a.rotation.x=0.35;arms.push(a)});
+    return {g,up,head,arms}}
+  const SEATS={raka:[-6.5,-3.2],sasa:[-6.5,3.4],vino:[1.9,3.4],putri:[7.4,3.4],boss:[4.2,-2.8]};
+  const RUG={raka:[-6.5,-4.2,4.2,3.6],sasa:[-6.5,2.6,4.2,3.6],vino:[1.9,2.6,3.8,3.6],putri:[7.4,2.6,3.8,3.6],boss:[4.2,-3.8,4,3.4]};
+  ORDER.forEach((id,i)=>{const it=ITEMS[id],[x,z]=SEATS[id],R=RUG[id];
+    const rugM=new THREE.MeshStandardMaterial({color:0xcfc4b2,roughness:0.9});const rg=new THREE.Mesh(new THREE.BoxGeometry(R[2],0.03,R[3]),rugM);rg.position.set(R[0],0.02,R[1]);room.add(rg);
+    const grp=new THREE.Group();grp.userData.id=id;grp.position.set(x,0,z);room.add(grp);
+    const scr=deskSet(grp,it.color);const p=person(it);grp.add(p.g);pickables.push(grp);
+    people[id]={grp,p,scr,rugM,col:new THREE.Color(id==='boss'?0xc9c3ee:it.color),phase:i}});
+  const sg=new THREE.Group();room.add(sg);sg.position.set(1.6,0,-6.9);
+  sg.add(at(box(4.4,2,0.08,0xd0d0d0),0,1.95,0));const faceM=new THREE.MeshStandardMaterial({map:boardTex(),roughness:0.9});const face=new THREE.Mesh(new THREE.PlaneGeometry(4.2,1.8),faceM);face.position.set(0,1.95,0.05);sg.add(face);
+  const dg=new THREE.Group();room.add(dg);dg.position.set(-1.6,0,-6.4);
+  dg.add(at(box(1.6,2.3,1,0x8a6a48),0,1.15,0));[0.45,1.15,1.85].forEach(y=>{dg.add(at(box(1.4,0.55,0.05,0xa98560),0,y,0.5));dg.add(at(box(0.35,0.07,0.07,0xf4b400),0,y,0.55))});
+  const plant=(x,z,s)=>{room.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.32*s,0.25*s,0.5*s,14),M(0xee4d2d)),x,0.25*s,z));
+    room.add(at(new THREE.Mesh(new THREE.ConeGeometry(0.55*s,1.3*s,7),M(0x3f8f5a,{flatShading:true})),x,1.1*s,z))};
+  plant(-9.4,-6.4,1);plant(9.4,-6.4,1);plant(-9.4,6.3,0.9);plant(-1.2,6.3,0.8);
+  room.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.45,0.45,0.05,24),M(0x2b2442)),-3.8,0.8,-5.6));room.add(at(box(0.08,0.8,0.08,0x2b2442),-3.8,0.4,-5.6));
+  room.add(at(box(0.5,0.6,0.5,0xe0e8ef),9.2,0.3,-3));
+  const tree=(x,z,s,c)=>{const g=new THREE.Group();g.position.set(x,-0.6,z);scene.add(g);g.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.25*s,0.35*s,1.6*s,8),M(0x7a5230)),0,0.8*s,0));
+    [[0,2.2,0,1.3],[0.6,1.8,0.3,0.95],[-0.6,1.9,-0.2,1]].forEach(b=>g.add(at(new THREE.Mesh(new THREE.IcosahedronGeometry(b[3]*s,1),M(c,{flatShading:true})),b[0]*s,b[1]*s,b[2]*s)))};
+  [[-15,-11,1.3,0x4c9a4e],[-5,-12.5,1.5,0x3f8a45],[8,-12,1.2,0x4c9a4e],[15,-8,1.4,0x3f8a45],[15.5,3,1.2,0xf2a7b8],[-15.5,2,1.1,0x4c9a4e],[14,11,1.3,0x4c9a4e],[-12,11.5,1,0x3f8a45]].forEach(t=>tree(...t));
+  scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});grass.castShadow=false;
+
+  const tags={},bubs={};
+  ORDER.forEach(id=>{const t=document.createElement('button');t.type='button';t.className='tag';t.addEventListener('click',()=>focus(id));ov.appendChild(t);tags[id]=t;
+    const b=document.createElement('div');b.className='bub';b.style.display='none';ov.appendChild(b);bubs[id]=b});
+  let working=null;
+  function applyState(){const open=ready('boss');hemi.intensity=open?0.55:0.3;sun.intensity=open?0.75:0.35;winM.emissiveIntensity=open?0.25:0;
+    working=phaseNow();
+    ORDER.forEach(id=>{const P=people[id],ok=ready(id)&&open,on=working&&working.who===id;const it=ITEMS[id],d=S.setup[id].filter(Boolean).length,n=S.setup[id].length;
+      P.p.g.visible=ready(id);P.scr.emissiveIntensity=on?1.1:(ok?0.35:0);P.rugM.color.set(0xcfc4b2);if(ok)P.rugM.color.copy(P.col).lerp(new THREE.Color(0xffffff),on?0:0.4);
+      const t=tags[id];t.className='tag'+(ok?'':' off');t.innerHTML='<i style="background:'+it.color+'"></i>'+it.name+'<span>'+(ok?it.job:(ready(id)?'menunggu kantor buka':'belum aktif '+d+'/'+n))+'</span>';
+      bubs[id].style.display=on?'':'none';if(on)bubs[id].textContent=working.bub});
+    faceM.map.dispose();faceM.map=boardTex();faceM.needsUpdate=true}
+  onChange=applyState;applyState();setInterval(applyState,30000);
+
+  let goal=null;
+  window.__focus=(id)=>{showPanel(id);if(!id){goal={t:HOME.clone(),z:1};return}
+    const v=new THREE.Vector3();people[id].grp.getWorldPosition(v);v.y=0.8;goal={t:v,z:2.2};
+    if(innerWidth<900)panel.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'})};
+  controls.addEventListener('start',()=>{goal=null});
+  $('reset').addEventListener('click',()=>focus(null));
+  const ray=new THREE.Raycaster(),mouse=new THREE.Vector2();let down=null;
+  function hit(e){const r=renderer.domElement.getBoundingClientRect();mouse.set(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1);ray.setFromCamera(mouse,camera);
+    const h=ray.intersectObjects(pickables,true)[0];let o=h&&h.object;while(o&&!o.userData.id)o=o.parent;return o?o.userData.id:null}
+  renderer.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY]});
+  renderer.domElement.addEventListener('pointerup',e=>{if(down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<6){const id=hit(e);if(id)focus(id)}down=null});
+  renderer.domElement.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')renderer.domElement.style.cursor=hit(e)?'pointer':'grab'});
+  let W=1,H=1;
+  const ro=new ResizeObserver(()=>{W=fig.clientWidth;H=fig.clientHeight;renderer.setSize(W,H,false);const a=W/H;let hh=11;const need=a<0.8?13.6:12.8;if(hh*a<need)hh=need/a;
+    camera.left=-hh*a;camera.right=hh*a;camera.top=hh;camera.bottom=-hh;camera.updateProjectionMatrix()});ro.observe(fig);
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const v=new THREE.Vector3(),clock=new THREE.Clock();
+  function tick(){const t=clock.getElapsedTime();
+    ORDER.forEach(id=>{const P=people[id].p,on=working&&working.who===id,ph=people[id].phase;
+      if(!reduced&&P.g.visible){P.arms[0].rotation.x=0.35+(on?Math.sin(t*14+ph)*0.12:0);P.arms[1].rotation.x=0.35+(on?Math.sin(t*14+ph+1.5)*0.12:0);
+        P.head.rotation.y=on?Math.sin(t*1.5+ph)*0.15:Math.sin(t*0.4+ph)*0.3;P.up.position.y=0.7+Math.sin(t*2+ph)*0.012}});
+    if(goal){const nt=controls.target.clone().lerp(goal.t,0.08);camera.position.add(nt.clone().sub(controls.target));controls.target.copy(nt);
+      camera.zoom+=(goal.z-camera.zoom)*0.08;camera.updateProjectionMatrix();if(nt.distanceTo(goal.t)<0.02&&Math.abs(camera.zoom-goal.z)<0.01)goal=null}
+    controls.update();renderer.render(scene,camera);
+    ORDER.forEach(id=>{v.set(0,2.45,0.1);people[id].grp.localToWorld(v);v.project(camera);
+      const x=(v.x+1)/2*W,y=(1-v.y)/2*H;tags[id].style.left=x+'px';tags[id].style.top=y+'px';bubs[id].style.left=x+'px';bubs[id].style.top=(y-30)+'px'});
+    requestAnimationFrame(tick)}
+  tick();
+}
+function focus(id){if(window.__focus)window.__focus(id);else showPanel(id)}
+
+// fallback: newer local copy when the page could not be saved for everyone
+if(LS&&LS.at&&(LS.log&&LS.log[0]&&(!S.log[0]||LS.log[0].t>S.log[0].t))){
+  (async()=>{let a=null;try{a=window.claude?await window.claude.use('artifact'):null}catch(e){}
+    if(!a){S.setup=Object.assign(S.setup,LS.setup);S.counts=LS.counts||S.counts;S.log=LS.log||S.log;ORDER.forEach(id=>{S.setup[id]=ITEMS[id].setup.map((_,i)=>!!(S.setup[id]||[])[i])});changed();setSave('Memakai data yang tersimpan di browser ini.')}})()}
+
+const fontsReady=document.fonts?Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1500))]):Promise.resolve();
+fontsReady.then(init).catch(()=>{$('banner').textContent='3D tidak bisa dimuat'});
+}
+</script>
+</body>
+</html>
