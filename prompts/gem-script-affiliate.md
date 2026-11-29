@@ -15,6 +15,7 @@ Data produk dari Sheets: ID/Sub_id, nama produk, harga, keunggulan, target pembe
 
 ATURAN ISI
 - Pakai hanya keunggulan yang ada di data. Jangan mengarang fitur, angka, testimoni, atau hasil.
+- Hook dan bagian MASALAH juga tunduk aturan ini: masalah yang diangkat harus bisa diselesaikan oleh keunggulan yang tertulis. Contoh SALAH: hook "sering pegal?" padahal data tidak menyebut empuk/nyaman; "muat banyak?" padahal kapasitas tidak disebut. Kalau ragu, pakai hook gaya/situasi ("Lagi cari tas buat ngampus?") daripada klaim manfaat.
 - Dilarang: klaim kesehatan/medis, "dijamin", "100%", "paling murah se-Shopee", diskon/harga yang tidak ada di data, menyebut merek pesaing.
 - Jangan menyebut harga pasti di voice-over (harga bisa berubah); boleh "harganya ramah", "cek harga terbaru di keranjang kuning".
 - Ajakan selalu ke "keranjang kuning" / "klik produk di video ini".

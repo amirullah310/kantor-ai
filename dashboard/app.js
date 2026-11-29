@@ -69,8 +69,8 @@
     const d = sheetData(); if (!d) return [];
     // baris paling bawah di Sheets = paling baru
     return d.items.slice().reverse().map(it => ({
-      k: it.tgl ? dateOnly(new Date(it.tgl)) : (it.id || 'baris ' + it.row),
-      x: (it.tgl && it.id ? it.id + ' · ' : '') + (it.produk || '(tanpa nama)') + ' · ' + it.status + (it.level === 4 && it.klik ? ' · ' + it.klik + ' klik' : '')
+      k: it.tgl ? dateOnly(new Date(it.tgl)) : (it.tglRiset ? dateOnly(new Date(it.tglRiset)) : (it.id || 'baris ' + it.row)),
+      x: ((it.tgl || it.tglRiset) && it.id ? it.id + ' · ' : '') + (it.produk || '(tanpa nama)') + ' · ' + it.status + (it.level === 4 && it.klik ? ' · ' + it.klik + ' klik' : '')
     }));
   }
 

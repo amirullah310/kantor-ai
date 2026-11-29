@@ -85,7 +85,7 @@ Status baris di Sheets: **Riset → Script → Video → Siap Posting → Tayang
 Nama file: **Kantor AI**. Kolom:
 
 ```
-ID | Produk | Harga | Komisi | Keunggulan | Link | Sub_id | Script | Prompt Flow | Caption | Link Video | Status | Tgl Tayang | Klik | Komisi Didapat
+ID | Keyword | Produk | Harga | Komisi | Terjual | Keunggulan | Target Pembeli | Foto Produk | Link | Sub_id | Script | Prompt Storyboard | Prompt Flow | Caption | Link Video | Status | Tgl Riset | Tgl Tayang | Klik | Komisi Didapat
 ```
 
 Folder Drive:
@@ -143,7 +143,9 @@ Kerjakan berurutan dan konfirmasi ke pemilik sebelum langkah yang memakan biaya.
 - [x] Log kerja dari kolom tanggal/status di Sheets.
 
 ### Fase 3 — Otomatisasi (setelah SOP stabil 2–4 minggu)
-- [x] Otomatisasi Sasa memakai **Google Apps Script** di dalam Sheets (bukan n8n: gratis, tanpa server, tanpa OAuth) → `automation/apps-script/Code.gs`. Baris Status "Riset" → Gemini API (`gemini-flash-latest`, key di Script Properties) → Script/Prompt Flow/Caption → Status "Script". Sumber: `Code.template.gs` + `prompts/gem-script-affiliate.md`, build dengan `node automation/build-apps-script.mjs`.
+- [x] Otomatisasi Sasa memakai **Google Apps Script** di dalam Sheets (bukan n8n: gratis, tanpa server, tanpa OAuth) → `automation/apps-script/Code.gs`. Baris Status "Riset" → Gemini API (`gemini-3.8-flash` + cadangan, key di Script Properties) → Script/Prompt Flow/Caption → Status "Script". Sumber: `Code.template.gs` + `prompts/gem-script-affiliate.md`, build dengan `node automation/build-apps-script.mjs`.
+- [x] Raka semi-otomatis: menu Impor riset dari Sheets lain + Gemini membaca Foto Produk (screenshot kartu produk) → Harga, Komisi, Terjual, Keunggulan, Target Pembeli. Menu "Jalankan semua agent" = Raka → Sasa. Sheets live: "Kantor AI" (clasp, `automation/apps-script/.clasp.json`), update kode dengan build + `clasp push --force`.
+- [x] Alur produksi video terbaru = storyboard UGC (`prompts/gem-storyboard-ugc.md`): blok 10 detik/4 scene, gambar grid 2x2 sebagai reference, prompt I2V Omni Flash dengan VO di dalam prompt. Sasa otomatis mengisi Script(VO)/Prompt Storyboard/Prompt Flow/Caption; gambar storyboard dibuat di Google Flow (model gambar Gemini API tidak ada di tier gratis).
 - [ ] Notifikasi (Telegram/WhatsApp) saat ada video "Siap Posting" (bisa ditambah di Apps Script yang sama).
 - [ ] Ajukan akses **Shopee Affiliate Open API** untuk mengotomatiskan Raka.
 - n8n Community Edition tetap opsi kalau nanti butuh alur yang lebih rumit.

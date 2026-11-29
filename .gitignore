@@ -4,3 +4,11 @@
 node_modules/
 .DS_Store
 Thumbs.db
+
+# kunci jalur data dashboard & link pribadi
+automation/apps-script/Rahasia.gs
+dashboard/config.local.js
+
+# video & media hasil produksi (simpan di Drive, bukan di repo)
+*.mp4
+*.mov

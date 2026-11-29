@@ -1,7 +1,16 @@
-# Otomatisasi Sasa (Fase 3) — Google Apps Script
+# Otomatisasi agent (Fase 3) — Google Apps Script
 
-Baris di Sheets dengan Status **Riset** → Gemini API menulis **Script, Prompt Flow, Caption** → Status jadi **Script**.
-Catatan untuk Vino ditaruh sebagai *note* di sel Prompt Flow. Berjalan di dalam Google Sheets: gratis, tanpa server.
+Berjalan di dalam Google Sheets: gratis, tanpa server.
+
+```
+📥 Impor (Sheets lain) ─┐
+isi manual ─────────────┴→ baris Status "Riset"
+   → Raka (Gemini membaca Foto Produk): Harga, Komisi, Terjual, Keunggulan, Target Pembeli
+   → Sasa (Gemini, alur storyboard UGC): VO (kolom Script), Prompt Storyboard, Prompt Flow (I2V Omni Flash), Caption → Status "Script"
+   → Vino (manual di Google Flow): foto produk + Prompt Storyboard → gambar grid 2x2 → gambar grid + Prompt Flow → video 10 detik ber-VO
+```
+
+Instruksi Sasa sekarang dari `prompts/gem-storyboard-ugc.md` (blok 10 detik = 4 scene). Breakdown scene ada di *note* sel Script; catatan untuk Vino + link foto di *note* sel Prompt Flow. Gambar storyboard tidak dibuat otomatis: model gambar Gemini API tidak tersedia di tier gratis, jadi dibuat di Google Flow (kredit Pro). Catatan Raka (skor video, peringatan produk KW) ada di *note* sel Keunggulan.
 
 ## Pasang (sekali saja, ±5 menit)
 
@@ -15,18 +24,22 @@ Catatan untuk Vino ditaruh sebagai *note* di sel Prompt Flow. Berjalan di dalam 
 
 | Menu | Fungsi |
 |---|---|
-| Buat script untuk baris terpilih | Klik sel di baris produk, lalu jalankan. |
-| Proses semua baris "Riset" | Semua baris Riset yang kolom Script-nya masih kosong (maks 5 per jalan). |
-| Aktifkan otomatis tiap jam | Proses di atas berjalan sendiri tiap jam, walau Sheets ditutup. |
+| ▶ Mulai di sini | Setup awal; juga menyisipkan kolom baru tanpa menghapus data. |
+| 📥 Impor riset dari Sheets lain | Tempel link Sheets sumber (kolom Keyword, Product Title, Affiliate Link, Screenshot Link, Collected Timestamp dikenali). Duplikat dilewati, ID `vidNNN` dibuat otomatis, Link diberi warna kuning untuk dicek. |
+| 🤖 Jalankan semua agent | Raka lalu Sasa untuk semua baris Riset yang belum punya script (maks 8 panggilan Gemini per jalan, jeda 6 detik). |
+| Raka: lengkapi data dari foto | Baris terpilih saja (menimpa isi lama). |
+| Sasa: buat script | Baris terpilih saja (Raka dijalankan dulu kalau Keunggulan kosong). |
+| Aktifkan otomatis tiap jam | "Jalankan semua agent" berjalan sendiri tiap jam, walau Sheets ditutup. |
 | Matikan otomatis | Hentikan yang tiap jam. |
 
-Syarat baris: kolom **Produk** dan **Keunggulan** terisi. Baris yang sudah punya Script tidak ditimpa (kecuali lewat "baris terpilih").
+Syarat baris: kolom **Produk** terisi, dan **Keunggulan** atau **Foto Produk** terisi. Baris yang sudah punya Script tidak ditimpa (kecuali lewat "baris terpilih").
 
 **Tetap review hasilnya** sebelum Vino membuat video. Status "Script" artinya draft sudah ada, bukan sudah disetujui.
 
 ## Catatan
 
-- Model default `gemini-flash-latest` (alias yang selalu menunjuk model Flash terbaru). Untuk ganti: Apps Script → ⚙️ Project Settings → Script Properties → tambah `GEMINI_MODEL`.
+- Link affiliate hasil impor bisa jadi milik akun orang lain: komisinya masuk ke pemilik link. Buat ulang lewat Custom Link akunmu sebelum posting.
+- Model default `gemini-3.8-flash`, cadangan `gemini-flash-latest` lalu `gemini-flash-lite-latest` kalau sedang penuh/kuota habis. Untuk ganti: Apps Script → ⚙️ Project Settings → Script Properties → tambah `GEMINI_MODEL`.
 - Key tersimpan di Script Properties: bisa dilihat orang yang punya akses **edit** ke Sheets ini. Jangan beri akses edit ke orang lain.
 - Kuota tier gratis Gemini API terbatas dan bisa berubah. Kalau muncul error 429, tunggu lalu jalankan lagi.
 - Mengubah instruksi: edit `prompts/gem-script-affiliate.md` → `node automation/build-apps-script.mjs` → salin ulang `Code.gs`.

@@ -76,6 +76,7 @@
       id: col('id'), produk: col('produk'), status: col('status'),
       tgl: col('tgl tayang'), klik: col('klik'), komisi: col('komisi didapat')
     };
+    const tglRiset = col('tgl riset');   // opsional: cadangan tanggal di log kerja
     if (C.status < 0) throw new Error('Kolom "Status" tidak ditemukan di baris pertama. Pakai header dari sheets/template.csv.');
     const get = (r, i) => (i < 0 ? '' : (r[i] == null ? '' : String(r[i]).trim()));
     const items = []; let unknown = 0, klik = 0, komisi = 0;
@@ -85,7 +86,7 @@
       const st = get(r, C.status), lv = LEVEL[norm(st)];
       const id = get(r, C.id), produk = get(r, C.produk);
       if (lv === undefined) { if (id || produk || st) unknown++; continue; }
-      const it = { row: i + 1, id: id, produk: produk, level: lv, status: STATUS[lv], tgl: parseDate(get(r, C.tgl)), klik: parseNum(get(r, C.klik)), komisi: parseNum(get(r, C.komisi)) };
+      const it = { row: i + 1, id: id, produk: produk, level: lv, status: STATUS[lv], tgl: parseDate(get(r, C.tgl)), tglRiset: parseDate(get(r, tglRiset)), klik: parseNum(get(r, C.klik)), komisi: parseNum(get(r, C.komisi)) };
       klik += it.klik; komisi += it.komisi; items.push(it);
     }
     const counts = [

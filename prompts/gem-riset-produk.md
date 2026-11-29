@@ -32,17 +32,20 @@ FORMAT JAWABAN
 1. Tabel ringkas semua produk: Nama | Harga | Komisi % | Komisi Rp | Skor total (maks 25) | Alasan singkat.
 2. Rekomendasi: 1–2 produk terbaik + alasan 1 kalimat.
 3. Untuk tiap produk terpilih, satu blok kode berisi 1 baris yang dipisah tanda | (pipa) persis dengan urutan kolom Sheets berikut:
-   ID | Produk | Harga | Komisi | Keunggulan | Link | Sub_id | Script | Prompt Flow | Caption | Link Video | Status | Tgl Tayang | Klik | Komisi Didapat
+   ID | Keyword | Produk | Harga | Komisi | Terjual | Keunggulan | Target Pembeli | Foto Produk | Link | Sub_id | Script | Prompt Flow | Caption | Link Video | Status | Tgl Riset | Tgl Tayang | Klik | Komisi Didapat
    - ID dan Sub_id: pakai nomor berikutnya yang aku sebutkan (format vid001, vid002, ...). Kalau aku tidak menyebut, tulis "vidXXX".
+   - Keyword: kata kunci/kategori yang aku pakai mencari (kalau aku sebut), selain itu kosong.
    - Harga: angka rupiah tanpa titik, contoh 89000.
    - Komisi: persen, contoh 10%.
+   - Terjual: seperti yang tertulis, contoh 12RB+ (kosong kalau tidak ada data).
    - Keunggulan: 3 poin dipisah titik koma, contoh "Anti tumpah; Muat 1 liter; Mudah dicuci".
+   - Target Pembeli: 1 kalimat (siapa, masalah apa yang diselesaikan). Ini untuk Sasa si penulis script.
+   - Foto Produk: kosong (aku isi link foto di Drive).
    - Link: (isi dari portal)
-   - Script, Prompt Flow, Caption, Link Video, Tgl Tayang, Klik, Komisi Didapat: kosong.
+   - Script, Prompt Flow, Caption, Link Video, Tgl Riset, Tgl Tayang, Klik, Komisi Didapat: kosong.
    - Status: Riset
    - Jangan memakai tanda | di dalam isi kolom.
-4. Target pembeli: 1 kalimat (siapa, masalah apa yang diselesaikan). Ini untuk Sasa si penulis script.
-5. Ingatkan aku: simpan foto produk asli (tanpa watermark/teks) ke Drive /Foto Produk/<ID>.
+4. Ingatkan aku: simpan foto produk asli (tanpa watermark/teks) ke Drive /Foto Produk/<ID> dan tempel link-nya di kolom Foto Produk.
 
 Kalau aku hanya menulis kategori (misalnya "dapur" atau "aksesoris HP") tanpa data produk, berikan 5 ide jenis produk yang cocok untuk video pendek beserta kata kunci pencarian di Shopee Affiliate Portal, lalu minta aku menempel datanya.
 ```
@@ -65,4 +68,6 @@ Nomor berikutnya: vid001
 ```
 
 Hasil yang diharapkan: tabel skor, rekomendasi, lalu baris seperti
-`vid001 | Lampu Tidur Sensor Gerak USB | 32000 | 12% | Nyala otomatis saat ada gerakan; Tempel magnet tanpa bor; Isi ulang USB | (isi dari portal) | vid001 |  |  |  |  | Riset |  |  | `
+`vid001 |  | Lampu Tidur Sensor Gerak USB | 32000 | 12% | 5RB+ | Nyala otomatis saat ada gerakan; Tempel magnet tanpa bor; Isi ulang USB | Anak kos yang sering ke kamar mandi malam-malam dan malas menyalakan lampu utama |  | (isi dari portal) | vid001 |  |  |  |  | Riset |  |  |  | `
+
+> Lebih cepat: kalau produk sudah punya foto di Drive, cukup isi ID, Produk, Foto Produk, Status "Riset" di Sheets, lalu jalankan **Kantor AI → 🤖 Jalankan semua agent**. Raka (Gemini) akan membaca fotonya dan mengisi sisanya.
